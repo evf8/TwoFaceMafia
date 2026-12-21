@@ -57,7 +57,7 @@ function Ticker() {
     </div>
   )
   return (
-    <div aria-hidden className="ticker overflow-hidden border-y border-neon/20 bg-night py-5">
+    <div aria-hidden className="ticker overflow-hidden border-y border-neon/20 bg-night/70 py-5 backdrop-blur-sm">
       <div className="ticker-track flex w-max font-display text-5xl whitespace-nowrap uppercase md:text-7xl">
         {half}
         {half}
@@ -69,6 +69,9 @@ function Ticker() {
 export default function Home() {
   return (
     <PlayerProvider>
+      <div aria-hidden className="aurora">
+        <span />
+      </div>
       <RevealObserver />
       <script
         type="application/ld+json"
@@ -181,7 +184,7 @@ export default function Home() {
           </div>
         </section>
 
-        <section id="beats" aria-labelledby="beats-title" className="bg-deep py-20 md:py-28">
+        <section id="beats" aria-labelledby="beats-title" className="bg-deep/55 py-20 md:py-28">
           <div className="shell">
             <div className="grid gap-4 md:grid-cols-2 md:items-end">
               <div>
@@ -296,7 +299,7 @@ export default function Home() {
           </section>
         )}
 
-        <section id="about" aria-labelledby="about-title" className="grid bg-deep md:grid-cols-2">
+        <section id="about" aria-labelledby="about-title" className="grid bg-deep/55 md:grid-cols-2">
           <div className="relative aspect-[4/5] md:aspect-auto md:min-h-[46rem]">
             <Slideshow photos={aboutPhotos} label="Photos of Two Face Mafia" />
           </div>

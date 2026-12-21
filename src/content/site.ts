@@ -13,10 +13,16 @@ export const site = {
 
 // About slideshow, in order. Add more by saving a photo in public/ and listing it here.
 export const aboutPhotos = [
+// The two Spotify photos are from the gallery on the duo's Spotify artist page.
   { src: "/about.jpg", alt: "Two Face Mafia leaning against a green wall" },
+  { src: "/about-rocks.jpg", alt: "Two Face Mafia crouching on red rocks by the sea" },
   {
     src: "/about-covered.jpg",
     alt: "Two Face Mafia covering their faces with their hands against a blue-green wall",
+  },
+  {
+    src: "/about-mono.jpg",
+    alt: "Two Face Mafia standing on a rock, photographed from below in black and white",
   },
 ]
 
