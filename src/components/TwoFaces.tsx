@@ -1,0 +1,62 @@
+"use client"
+
+import Image from "next/image"
+import { useState, type CSSProperties } from "react"
+import covered from "../../public/hero-covered.jpg"
+import revealed from "../../public/hero-revealed.jpg"
+
+const photo = {
+  fill: true,
+  quality: 85,
+  preload: true,
+  placeholder: "blur",
+  sizes: "(max-aspect-ratio: 3/2) 125vh, 100vw",
+  className: "object-cover object-bottom",
+} as const
+
+export function TwoFaces() {
+  const [split, setSplit] = useState(50)
+
+  return (
+    <div className="absolute inset-0" style={{ "--split": `${split}%` } as CSSProperties}>
+      <Image
+        {...photo}
+        src={covered}
+        alt="Two Face Mafia against a blue-green wall, both covering their faces with their hands"
+      />
+      <div className="stage-revealed absolute inset-0">
+        <Image
+          {...photo}
+          src={revealed}
+          alt="The same two people leaning on the wall with their faces showing"
+        />
+      </div>
+      <input
+        type="range"
+        min={0}
+        max={100}
+        value={split}
+        onChange={(e) => setSplit(Number(e.target.value))}
+        aria-label="Slide between covered and revealed faces"
+        aria-valuetext={`${100 - split}% revealed`}
+        className="stage-range absolute inset-0 z-10 m-0 h-full w-full"
+      />
+      <div
+        aria-hidden
+        className="stage-line pointer-events-none absolute inset-y-0 z-20 -ml-px w-0.5 bg-hoodie"
+      >
+        <span className="stage-grip absolute top-[72%] left-1/2 flex h-12 w-12 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-hoodie text-night">
+          <svg
+            viewBox="0 0 24 24"
+            className="h-6 w-6"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.5"
+          >
+            <path d="M9 6l-6 6 6 6M15 6l6 6-6 6" />
+          </svg>
+        </span>
+      </div>
+    </div>
+  )
+}
