@@ -123,6 +123,23 @@ body::after {
     text-decoration-thickness: 2px;
     text-shadow: 0 0 12px rgb(34 229 255 / 0.6);
   }
+  .brand-link {
+    display: inline-flex;
+    min-height: 2.75rem;
+    min-width: 2.75rem;
+    align-items: center;
+    justify-content: center;
+    color: rgb(230 237 245 / 0.8);
+    transition:
+      color 160ms,
+      filter 160ms,
+      transform 160ms;
+  }
+  .brand-link:hover {
+    color: var(--color-neon);
+    filter: drop-shadow(0 0 8px rgb(34 229 255 / 0.8));
+    transform: translateY(-2px);
+  }
   .text-outline {
     color: transparent;
     -webkit-text-stroke: 1px rgb(230 237 245 / 0.55);

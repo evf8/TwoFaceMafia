@@ -1,5 +1,6 @@
 import Image from "next/image"
 import type { CSSProperties } from "react"
+import { BrandLink } from "@/components/Brand"
 import { Decode, RevealObserver } from "@/components/Effects"
 import { PlayerProvider, PlayIcon, VideoCard } from "@/components/Player"
 import { ReleaseRow } from "@/components/ReleaseRow"
@@ -34,7 +35,10 @@ const jsonLd = {
   url: site.url,
   description: site.bio.join(" "),
   foundingLocation: "Porvorim, Goa, India",
-  member: ["Edryl Venn Fernandes", "Jurgen Xavier D'souza"].map((name) => ({ "@type": "Person", name })),
+  member: ["Edryl Venn Fernandes", "Jurgen Xavier D'souza"].map((name) => ({
+    "@type": "Person",
+    name,
+  })),
   sameAs: channels.map((c) => c.href),
 }
 
@@ -68,7 +72,9 @@ export default function Home() {
       <RevealObserver />
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
+        }}
       />
       <a
         href="#main"
@@ -78,10 +84,7 @@ export default function Home() {
       </a>
 
       <header className="absolute inset-x-0 top-0 z-30">
-        <nav aria-label="Main" className="shell flex items-center justify-center sm:justify-between">
-          <p aria-hidden className="hud hidden text-neon/70 sm:block">
-            Porvorim, Goa <span className="text-chalk/40">· 15.53°N 73.82°E</span>
-          </p>
+        <nav aria-label="Main" className="shell flex items-center justify-center sm:justify-end">
           <ul className="flex gap-7 py-3 font-semibold sm:gap-9">
             {menu.map((m) => (
               <li key={m.href}>
@@ -99,7 +102,7 @@ export default function Home() {
 
       <main id="main">
         <section aria-label="Introduction">
-          <div className="relative h-[calc(100svh-10rem)] max-h-[72rem] min-h-[30rem] overflow-hidden bg-wall">
+          <div className="relative h-svh min-h-[36rem] overflow-hidden bg-wall">
             <TwoFaces />
             <h1 className="glitch pointer-events-none absolute inset-x-0 top-[4.25rem] z-10 text-center font-display text-[25vw] leading-[1.02] uppercase sm:text-[min(15vw,32svh)] sm:whitespace-nowrap">
               <span className="sr-only">Two Face Mafia</span>
@@ -108,20 +111,22 @@ export default function Home() {
                 <Decode text="MAFIA" delay={180} />
               </span>
             </h1>
-          </div>
-          <div className="border-t border-neon/30 bg-deep">
-            <div className="shell flex min-h-40 flex-col justify-center gap-4 py-6 md:flex-row md:items-center md:justify-between">
-              <div>
-                <p className="hud text-neon/80">Producer / DJ duo</p>
-                <p className="mt-1 max-w-md text-xl leading-snug font-semibold text-balance">{site.tagline}</p>
-              </div>
-              <div className="flex flex-wrap items-center gap-x-7 gap-y-2">
-                <a href="#latest" className="button">
-                  <PlayIcon className="h-4 w-4" /> Listen
-                </a>
-                <a href="#book" className="link font-semibold">
-                  Book us
-                </a>
+            <div className="pointer-events-none absolute inset-x-0 bottom-0 z-30">
+              <div className="shell flex flex-col gap-5 pb-8 md:flex-row md:items-end md:justify-between md:pb-12">
+                <div className="[text-shadow:0_2px_16px_rgb(0_0_0/0.8)]">
+                  <p className="hud text-neon/80">Producer / DJ duo</p>
+                  <p className="mt-1 max-w-md text-xl leading-snug font-semibold text-balance">
+                    {site.tagline}
+                  </p>
+                </div>
+                <div className="pointer-events-auto flex flex-wrap items-center gap-x-7 gap-y-2">
+                  <a href="#latest" className="button">
+                    <PlayIcon className="h-4 w-4" /> Listen
+                  </a>
+                  <a href="#book" className="link font-semibold [text-shadow:0_2px_12px_rgb(0_0_0/0.9)]">
+                    Book us
+                  </a>
+                </div>
               </div>
             </div>
           </div>
@@ -148,15 +153,16 @@ export default function Home() {
               <p className="mt-4 text-lg">
                 {latest.credit}, released <time dateTime={latest.date}>{longDate(latest.date)}</time>
               </p>
-              <a
-                className="link mt-3 font-semibold"
-                href={latest.links[0].href}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                Open on {latest.links[0].label}
-                <span className="sr-only"> (opens in a new tab)</span>
-              </a>
+              <div className="mt-4 flex items-center gap-2">
+                <span className="hud text-chalk/60">Listen on</span>
+                <ul className="flex gap-1">
+                  {latest.links.map((l) => (
+                    <li key={l.label}>
+                      <BrandLink label={l.label} href={l.href} context={latest.title} />
+                    </li>
+                  ))}
+                </ul>
+              </div>
             </div>
           </div>
         </section>
@@ -215,7 +221,8 @@ export default function Home() {
                     {b.style}, {b.bpm} BPM
                   </p>
                   <a className="link font-semibold" href={mailto(`Beat enquiry: ${b.title}`)}>
-                    Ask about this beat<span className="sr-only">: {b.title}</span>
+                    Ask about this beat
+                    <span className="sr-only">: {b.title}</span>
                   </a>
                 </li>
               ))}
@@ -232,7 +239,13 @@ export default function Home() {
             <ul className="grid gap-x-6 gap-y-10 md:grid-cols-2">
               {videos.map((v, i) => (
                 <li key={v.youtube} data-reveal style={stagger(i % 2)}>
-                  <VideoCard id={`video-${v.youtube}`} youtube={v.youtube} title={v.title} art={v.art} fit={v.fit}>
+                  <VideoCard
+                    id={`video-${v.youtube}`}
+                    youtube={v.youtube}
+                    title={v.title}
+                    art={v.art}
+                    fit={v.fit}
+                  >
                     {!v.art && (
                       <span
                         aria-hidden
@@ -272,7 +285,8 @@ export default function Home() {
                     </p>
                     {s.tickets && (
                       <a className="button" href={s.tickets} target="_blank" rel="noopener noreferrer">
-                        Tickets<span className="sr-only"> for {s.venue} (opens in a new tab)</span>
+                        Tickets
+                        <span className="sr-only"> for {s.venue} (opens in a new tab)</span>
                       </a>
                     )}
                   </li>
@@ -326,13 +340,10 @@ export default function Home() {
       <footer className="border-t border-neon/20 py-10">
         <div className="shell flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
           <p className="font-display text-2xl uppercase">{site.name}</p>
-          <ul className="flex flex-wrap gap-x-7 gap-y-1">
+          <ul className="-mx-3 flex flex-wrap gap-x-2">
             {channels.map((c) => (
               <li key={c.label}>
-                <a className="link" href={c.href} target="_blank" rel="me noopener noreferrer">
-                  {c.label}
-                  <span className="sr-only"> (opens in a new tab)</span>
-                </a>
+                <BrandLink label={c.label} href={c.href} rel="me noopener noreferrer" />
               </li>
             ))}
           </ul>

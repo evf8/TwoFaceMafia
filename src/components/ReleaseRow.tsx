@@ -3,6 +3,7 @@
 import Image from "next/image"
 import type { CSSProperties } from "react"
 import type { Release } from "@/content/site"
+import { BrandLink } from "./Brand"
 import { Equalizer } from "./Effects"
 import { EmbedFrame, PlayIcon, usePlaying } from "./Player"
 
@@ -58,13 +59,10 @@ export function ReleaseRow({ release, index, total }: { release: Release; index:
           </h3>
           <p className="mt-1 text-chalk/75">{release.credit}</p>
         </div>
-        <ul className="col-start-2 flex flex-wrap gap-x-5 md:col-start-3">
+        <ul className="col-start-2 -ml-3 flex flex-wrap gap-x-1 md:col-start-3 md:ml-0">
           {release.links.map((l) => (
             <li key={l.label}>
-              <a className="link" href={l.href} target="_blank" rel="noopener noreferrer">
-                {l.label}
-                <span className="sr-only">: {release.title} (opens in a new tab)</span>
-              </a>
+              <BrandLink label={l.label} href={l.href} context={release.title} />
             </li>
           ))}
         </ul>

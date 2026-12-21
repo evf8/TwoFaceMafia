@@ -10,7 +10,7 @@ const photo = {
   quality: 85,
   preload: true,
   placeholder: "blur",
-  sizes: "(max-aspect-ratio: 3/2) 125vh, 100vw",
+  sizes: "(max-aspect-ratio: 3/2) 151vh, 100vw",
   className: "object-cover object-bottom",
 } as const
 
@@ -42,7 +42,7 @@ export function TwoFaces() {
       </div>
       <div
         aria-hidden
-        className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgb(5_6_10/0.9)_0%,rgb(5_6_10/0.62)_38%,rgb(5_6_10/0.4)_70%,rgb(5_6_10/0.7)_100%)]"
+        className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgb(5_6_10/0.9)_0%,rgb(5_6_10/0.62)_38%,rgb(5_6_10/0.35)_58%,rgb(5_6_10/0.92)_100%)]"
       />
       <div aria-hidden className="scanlines pointer-events-none absolute inset-0" />
       <input
@@ -56,7 +56,7 @@ export function TwoFaces() {
         className="stage-range absolute inset-0 z-10 m-0 h-full w-full"
       />
       <div aria-hidden className="stage-line pointer-events-none absolute inset-y-0 z-20 -ml-px w-0.5 bg-neon">
-        <span className="stage-grip absolute top-[72%] left-1/2 flex h-12 w-12 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-neon text-night">
+        <span className="stage-grip absolute top-[52%] left-1/2 sm:top-[62%] flex h-12 w-12 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-neon text-night">
           <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="2.5">
             <path d="M9 6l-6 6 6 6M15 6l6 6-6 6" />
           </svg>
