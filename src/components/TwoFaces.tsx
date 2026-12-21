@@ -31,6 +31,10 @@ export function TwoFaces() {
           alt="The same two people leaning on the wall with their faces showing"
         />
       </div>
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgb(5_6_10/0.9)_0%,rgb(5_6_10/0.62)_38%,rgb(5_6_10/0.4)_70%,rgb(5_6_10/0.55)_100%)]"
+      />
       <input
         type="range"
         min={0}

@@ -129,7 +129,7 @@ export default function Home() {
           </div>
         </section>
 
-        <section id="beats" aria-labelledby="beats-title" className="bg-chalk py-20 text-night md:py-28">
+        <section id="beats" aria-labelledby="beats-title" className="bg-deep py-20 md:py-28">
           <div className="shell">
             <div className="grid gap-4 md:grid-cols-2 md:items-end">
               <h2 id="beats-title" className="title">
@@ -145,7 +145,7 @@ export default function Home() {
                   <VideoCard id={`beat-${b.title}`} youtube={b.youtube} title={b.title}>
                     <span
                       aria-hidden
-                      className="absolute inset-0 bg-wall transition-colors group-hover:bg-deep"
+                      className="absolute inset-0 bg-wall transition-colors group-hover:bg-night"
                     />
                     <span aria-hidden className="absolute top-3 right-4 text-right text-chalk">
                       <span className="block font-display text-[7rem] leading-[1.1] md:text-[8vw] xl:text-[7.5rem]">
@@ -246,7 +246,7 @@ export default function Home() {
           </div>
         </section>
 
-        <section id="book" aria-labelledby="book-title" className="bg-wall py-20 md:py-28">
+        <section id="book" aria-labelledby="book-title" className="py-20 md:py-28">
           <div className="shell">
             <h2 id="book-title" className="title">
               Book us
@@ -254,7 +254,7 @@ export default function Home() {
             <p className="mt-5 max-w-lg text-lg">For DJ sets, production work or a beat, send us an email.</p>
             <a
               href={mailto("Booking enquiry")}
-              className="mt-6 inline-block py-3 text-[clamp(1.15rem,4.6vw,3.5rem)] leading-tight font-bold underline decoration-2 underline-offset-8 hover:decoration-4"
+              className="mt-6 inline-block py-3 text-[clamp(1.15rem,4.6vw,3.5rem)] leading-tight font-bold text-hoodie underline decoration-2 underline-offset-8 hover:decoration-4"
             >
               {site.email}
             </a>
@@ -262,7 +262,7 @@ export default function Home() {
         </section>
       </main>
 
-      <footer className="py-10">
+      <footer className="border-t border-chalk/10 py-10">
         <div className="shell flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
           <p className="font-display text-2xl uppercase">{site.name}</p>
           <ul className="flex flex-wrap gap-x-7 gap-y-1">

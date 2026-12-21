@@ -1,10 +1,10 @@
 @import "tailwindcss";
 
 @theme {
-  --color-wall: #0e7490;
-  --color-deep: #06303b;
-  --color-night: #071418;
-  --color-chalk: #e8f1f0;
+  --color-wall: #161b27;
+  --color-deep: #0c0f17;
+  --color-night: #05060a;
+  --color-chalk: #e9edf3;
   --color-hoodie: #f0c9bc;
   --font-display: var(--font-anton), Impact, sans-serif;
   --font-sans: var(--font-archivo), system-ui, sans-serif;
