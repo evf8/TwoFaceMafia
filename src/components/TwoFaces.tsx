@@ -1,7 +1,7 @@
 "use client"
 
 import Image from "next/image"
-import { useState, type CSSProperties, type PointerEvent } from "react"
+import { useEffect, useRef, useState, type CSSProperties, type PointerEvent } from "react"
 import covered from "../../public/hero-covered.jpg"
 import revealed from "../../public/hero-revealed.jpg"
 
@@ -14,30 +14,76 @@ const photo = {
   className: "object-cover object-bottom",
 } as const
 
+const clamp = (n: number) => Math.max(-1, Math.min(1, n)).toFixed(3)
+
 export function TwoFaces() {
   const [split, setSplit] = useState(50)
+  const root = useRef<HTMLDivElement>(null)
+
+  // --px / --py (-1 to 1) go on the hero box, so the photos and the name drift in depth.
+  const tilt = (px: number, py: number) => {
+    const host = root.current?.parentElement
+    host?.style.setProperty("--px", clamp(px))
+    host?.style.setProperty("--py", clamp(py))
+  }
+
+  // Phones that report their tilt without asking (iPhones need a permission prompt, so they're skipped).
+  useEffect(() => {
+    if (!window.matchMedia("(prefers-reduced-motion: no-preference)").matches) return
+    if (typeof DeviceOrientationEvent === "undefined" || "requestPermission" in DeviceOrientationEvent) return
+    let raf = 0
+    const onTilt = (e: DeviceOrientationEvent) => {
+      if (e.gamma == null || e.beta == null) return
+      const g = e.gamma
+      const b = e.beta
+      cancelAnimationFrame(raf)
+      raf = requestAnimationFrame(() => {
+        const host = root.current?.parentElement
+        host?.style.setProperty("--px", clamp(g / 25))
+        host?.style.setProperty("--py", clamp((b - 50) / 25))
+      })
+    }
+    window.addEventListener("deviceorientation", onTilt)
+    return () => {
+      cancelAnimationFrame(raf)
+      window.removeEventListener("deviceorientation", onTilt)
+    }
+  }, [])
 
   // With a mouse, the laser line follows the pointer; touch and keyboard use the slider.
   const follow = (e: PointerEvent<HTMLDivElement>) => {
     if (e.pointerType !== "mouse") return
     const box = e.currentTarget.getBoundingClientRect()
-    setSplit(Math.round(Math.min(100, Math.max(0, ((e.clientX - box.left) / box.width) * 100))))
+    const fx = (e.clientX - box.left) / box.width
+    const fy = (e.clientY - box.top) / box.height
+    setSplit(Math.round(Math.min(100, Math.max(0, fx * 100))))
+    tilt(fx * 2 - 1, fy * 2 - 1)
   }
 
   return (
-    <div className="absolute inset-0" style={{ "--split": `${split}%` } as CSSProperties} onPointerMove={follow}>
+    <div
+      ref={root}
+      className="absolute inset-0"
+      style={{ "--split": `${split}%` } as CSSProperties}
+      onPointerMove={follow}
+      onPointerLeave={() => tilt(0, 0)}
+    >
       <div className="hero-in absolute inset-0">
-        <Image
-          {...photo}
-          src={covered}
-          alt="Two Face Mafia against a blue-green wall, both covering their faces with their hands"
-        />
-        <div className="stage-revealed absolute inset-0">
+        <div className="parallax parallax-a absolute inset-0">
           <Image
             {...photo}
-            src={revealed}
-            alt="The same two people leaning on the wall with their faces showing"
+            src={covered}
+            alt="Two Face Mafia against a blue-green wall, both covering their faces with their hands"
           />
+        </div>
+        <div className="stage-revealed absolute inset-0">
+          <div className="parallax parallax-b absolute inset-0">
+            <Image
+              {...photo}
+              src={revealed}
+              alt="The same two people leaning on the wall with their faces showing"
+            />
+          </div>
         </div>
       </div>
       <div

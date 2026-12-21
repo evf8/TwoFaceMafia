@@ -95,7 +95,7 @@ export function VideoCard({
         />
       )}
       {children}
-      <span className="absolute bottom-0 left-0 flex h-14 w-14 items-center justify-center bg-neon text-night shadow-[0_0_20px_rgb(34_229_255/0.5)] transition-colors group-hover:bg-chalk">
+      <span className="absolute bottom-0 left-0 flex h-14 w-14 items-center justify-center bg-neon text-night shadow-[0_0_20px_rgb(var(--neon-rgb)/0.5)] transition-colors group-hover:bg-chalk">
         <PlayIcon />
       </span>
     </button>

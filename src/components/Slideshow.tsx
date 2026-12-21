@@ -142,7 +142,7 @@ export function Slideshow({ photos, label }: { photos: Photo[]; label: string })
                   <span
                     className={`block h-1.5 rounded-full transition-all duration-500 ${
                       i === index
-                        ? "w-7 bg-neon shadow-[0_0_12px_rgb(34_229_255/0.9)]"
+                        ? "w-7 bg-neon shadow-[0_0_12px_rgb(var(--neon-rgb)/0.9)]"
                         : "w-2.5 bg-chalk/55 group-hover:bg-chalk"
                     }`}
                   />

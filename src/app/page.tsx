@@ -1,6 +1,8 @@
 import type { CSSProperties } from "react"
+import { BeatPad } from "@/components/BeatPad"
 import { BrandLink } from "@/components/Brand"
 import { Decode, RevealObserver } from "@/components/Effects"
+import { FaceSwitch, SecretLogo } from "@/components/Fun"
 import { PlayerProvider, PlayIcon, VideoCard } from "@/components/Player"
 import { ReleaseRow } from "@/components/ReleaseRow"
 import { Slideshow } from "@/components/Slideshow"
@@ -57,7 +59,10 @@ function Ticker() {
     </div>
   )
   return (
-    <div aria-hidden className="ticker overflow-hidden border-y border-neon/20 bg-night/70 py-5 backdrop-blur-sm">
+    <div
+      aria-hidden
+      className="ticker overflow-hidden border-y border-neon/20 bg-night/70 py-5 backdrop-blur-sm"
+    >
       <div className="ticker-track flex w-max font-display text-5xl whitespace-nowrap uppercase md:text-7xl">
         {half}
         {half}
@@ -87,8 +92,11 @@ export default function Home() {
       </a>
 
       <header className="absolute inset-x-0 top-0 z-30">
-        <nav aria-label="Main" className="shell flex items-center justify-center sm:justify-end">
-          <ul className="flex gap-7 py-3 font-semibold sm:gap-9">
+        <nav
+          aria-label="Main"
+          className="shell flex items-center justify-center gap-4 sm:justify-end sm:gap-7"
+        >
+          <ul className="flex gap-6 py-3 font-semibold sm:gap-9">
             {menu.map((m) => (
               <li key={m.href}>
                 <a
@@ -100,20 +108,23 @@ export default function Home() {
               </li>
             ))}
           </ul>
+          <FaceSwitch />
         </nav>
       </header>
 
       <main id="main">
         <section aria-label="Introduction">
-          <div className="relative h-svh min-h-[36rem] overflow-hidden bg-wall">
+          <div data-cursor="split" className="relative h-svh min-h-[36rem] overflow-hidden bg-wall">
             <TwoFaces />
-            <h1 className="glitch pointer-events-none absolute inset-x-0 top-[4.25rem] z-10 text-center font-display text-[25vw] leading-[1.02] uppercase sm:text-[min(15vw,32svh)] sm:whitespace-nowrap">
-              <span className="sr-only">Two Face Mafia</span>
-              <Decode text="TWO FACE" />{" "}
-              <span className="block sm:inline">
-                <Decode text="MAFIA" delay={180} />
-              </span>
-            </h1>
+            <div className="parallax parallax-t pointer-events-none absolute inset-x-0 top-[4.25rem] z-10">
+              <h1 className="glitch text-center font-display text-[25vw] leading-[1.02] uppercase sm:text-[min(15vw,32svh)] sm:whitespace-nowrap">
+                <span className="sr-only">Two Face Mafia</span>
+                <Decode text="TWO FACE" />{" "}
+                <span className="block sm:inline">
+                  <Decode text="MAFIA" delay={180} />
+                </span>
+              </h1>
+            </div>
             <div className="pointer-events-none absolute inset-x-0 bottom-0 z-30">
               <div className="shell flex flex-col gap-5 pb-8 md:flex-row md:items-end md:justify-between md:pb-12">
                 <div className="[text-shadow:0_2px_16px_rgb(0_0_0/0.8)]">
@@ -230,6 +241,7 @@ export default function Home() {
                 </li>
               ))}
             </ul>
+            <BeatPad tempos={beats.map(({ title, bpm }) => ({ title, bpm }))} />
           </div>
         </section>
 
@@ -325,7 +337,7 @@ export default function Home() {
             <p className="mt-5 max-w-lg text-lg">For DJ sets, production work or a beat, send us an email.</p>
             <a
               href={mailto("Booking enquiry")}
-              className="mt-6 inline-block py-3 text-[clamp(1.15rem,4.6vw,3.5rem)] leading-tight font-bold text-neon underline decoration-2 underline-offset-8 transition-[text-shadow] hover:decoration-4 hover:[text-shadow:0_0_24px_rgb(34_229_255/0.7)]"
+              className="mt-6 inline-block py-3 text-[clamp(1.15rem,4.6vw,3.5rem)] leading-tight font-bold text-neon underline decoration-2 underline-offset-8 transition-[text-shadow] hover:decoration-4 hover:[text-shadow:0_0_24px_rgb(var(--neon-rgb)/0.7)]"
             >
               {site.email}
             </a>
@@ -335,7 +347,7 @@ export default function Home() {
 
       <footer className="border-t border-neon/20 py-10">
         <div className="shell flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
-          <p className="font-display text-2xl uppercase">{site.name}</p>
+          <SecretLogo name={site.name} />
           <ul className="-mx-3 flex flex-wrap gap-x-2">
             {channels.map((c) => (
               <li key={c.label}>
