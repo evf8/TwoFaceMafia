@@ -1,30 +1,39 @@
 "use client"
 
 import Image from "next/image"
-import { useEffect, useState, useSyncExternalStore } from "react"
+import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from "react"
 
 export type Photo = { src: string; alt: string; position?: string }
 
 const SHOW_FOR = 8000
-const reducedQuery = "(prefers-reduced-motion: reduce)"
-const subscribe = (cb: () => void) => {
-  const m = window.matchMedia(reducedQuery)
-  m.addEventListener("change", cb)
-  return () => m.removeEventListener("change", cb)
+const SWIPE = 50 // pixels a finger must travel to change photo
+
+function useMedia(query: string) {
+  return useSyncExternalStore(
+    (cb) => {
+      const m = window.matchMedia(query)
+      m.addEventListener("change", cb)
+      return () => m.removeEventListener("change", cb)
+    },
+    () => window.matchMedia(query).matches,
+    () => false,
+  )
 }
 
-/** Crossfading photos, 8 seconds each. It holds while the pointer or keyboard focus is on it,
-    and stays still for visitors who have turned motion off. The dots jump to a photo. */
+/** Duo photos, 8 seconds each.
+    - Mouse: photos crossfade; hovering the photo holds it, hovering a dot shows that photo.
+    - Touch (phones, tablets): photos slide and follow the finger. Swiping right goes to the
+      next photo, swiping left to the previous one.
+    - Reduced motion: nothing moves on its own. */
 export function Slideshow({ photos, label }: { photos: Photo[]; label: string }) {
   const [index, setIndex] = useState(0)
   const [holding, setHolding] = useState(false)
-  const still = useSyncExternalStore(
-    subscribe,
-    () => window.matchMedia(reducedQuery).matches,
-    () => false,
-  )
+  const [drag, setDrag] = useState<number | null>(null)
+  const start = useRef<{ x: number; y: number; horizontal: boolean | null } | null>(null)
+  const still = useMedia("(prefers-reduced-motion: reduce)")
+  const touch = useMedia("(hover: none)")
   const count = photos.length
-  const running = count > 1 && !holding && !still
+  const running = count > 1 && !holding && !still && drag === null
 
   useEffect(() => {
     if (!running) return
@@ -32,36 +41,85 @@ export function Slideshow({ photos, label }: { photos: Photo[]; label: string })
     return () => window.clearTimeout(timer)
   }, [running, index, count])
 
+  const go = (i: number) => setIndex(((i % count) + count) % count)
+
+  // Where each photo sits relative to the one showing: 0 is on screen, 1 is the next photo
+  // (waiting just off the left edge, so a swipe to the right pulls it in), -1 the previous.
+  const offset = (i: number) => {
+    let o = i - index
+    if (o > count / 2) o -= count
+    if (o <= -count / 2) o += count
+    return o
+  }
+
+  const swipe = {
+    onPointerDown: (e: React.PointerEvent) => {
+      if (e.pointerType === "mouse" || count < 2) return
+      start.current = { x: e.clientX, y: e.clientY, horizontal: null }
+    },
+    onPointerMove: (e: React.PointerEvent) => {
+      const s = start.current
+      if (!s) return
+      const dx = e.clientX - s.x
+      const dy = e.clientY - s.y
+      if (s.horizontal === null && Math.hypot(dx, dy) > 8) s.horizontal = Math.abs(dx) > Math.abs(dy)
+      if (s.horizontal) setDrag(dx)
+    },
+    onPointerUp: () => {
+      if (drag !== null && Math.abs(drag) > SWIPE) go(index + (drag > 0 ? 1 : -1))
+      start.current = null
+      setDrag(null)
+    },
+    onPointerCancel: () => {
+      start.current = null
+      setDrag(null)
+    },
+  }
+
   return (
     <div
       role="region"
       aria-roledescription="carousel"
       aria-label={label}
-      className="absolute inset-0 overflow-hidden"
+      className="absolute inset-0 touch-pan-y overflow-hidden select-none"
       onMouseEnter={() => setHolding(true)}
       onMouseLeave={() => setHolding(false)}
       onFocus={() => setHolding(true)}
       onBlur={(e) => {
         if (!e.currentTarget.contains(e.relatedTarget)) setHolding(false)
       }}
+      {...swipe}
     >
-      {photos.map((p, i) => (
-        <div
-          key={p.src}
-          aria-hidden={i !== index}
-          data-on={i === index || undefined}
-          className={`slide absolute inset-0 transition-opacity duration-1000 ${i === index ? "opacity-100" : "opacity-0"}`}
-        >
-          <Image
-            src={p.src}
-            alt={p.alt}
-            fill
-            sizes="(min-width: 768px) 50vw, 100vw"
-            className="object-cover"
-            style={p.position ? { objectPosition: p.position } : undefined}
-          />
-        </div>
-      ))}
+      {photos.map((p, i) => {
+        const o = offset(i)
+        const on = i === index
+        const slide: CSSProperties | undefined = touch
+          ? {
+              transform: `translateX(calc(${-o * 100}% + ${drag ?? 0}px))`,
+              transition:
+                drag !== null || Math.abs(o) > 1 ? "none" : "transform 450ms cubic-bezier(0.2, 0.7, 0.2, 1)",
+            }
+          : undefined
+        return (
+          <div
+            key={p.src}
+            aria-hidden={!on}
+            data-on={on || undefined}
+            style={slide}
+            className={`slide absolute inset-0 ${touch ? "" : `transition-opacity duration-1000 ${on ? "opacity-100" : "opacity-0"}`}`}
+          >
+            <Image
+              src={p.src}
+              alt={p.alt}
+              fill
+              draggable={false}
+              sizes="(min-width: 768px) 50vw, 100vw"
+              className="object-cover"
+              style={p.position ? { objectPosition: p.position } : undefined}
+            />
+          </div>
+        )
+      })}
       <div aria-hidden className="scanlines pointer-events-none absolute inset-0 opacity-60" />
       <div
         aria-hidden
@@ -76,7 +134,8 @@ export function Slideshow({ photos, label }: { photos: Photo[]; label: string })
                 <button
                   type="button"
                   className="group flex h-11 w-10 items-center justify-center"
-                  onClick={() => setIndex(i)}
+                  onClick={() => go(i)}
+                  onMouseEnter={() => go(i)}
                   aria-label={`Show photo ${i + 1} of ${count}`}
                   aria-current={i === index || undefined}
                 >
