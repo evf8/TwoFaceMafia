@@ -3,6 +3,7 @@
 import Image from "next/image"
 import { createContext, useContext, useState, type ReactNode } from "react"
 import type { Embed } from "@/content/site"
+import { NowPlaying } from "./Effects"
 
 // Only one player is open at a time, so two tracks never play over each other.
 const Playing = createContext<{ id: string | null; play: (id: string | null) => void }>({
@@ -70,13 +71,19 @@ export function VideoCard({
   sizes?: string
 }) {
   const { open, play } = usePlaying(id)
-  if (open) return <EmbedFrame embed={{ kind: "youtube", id: youtube }} title={title} />
+  if (open)
+    return (
+      <div>
+        <EmbedFrame embed={{ kind: "youtube", id: youtube }} title={title} />
+        <NowPlaying title={title} />
+      </div>
+    )
   return (
     <button
       type="button"
       onClick={play}
       aria-label={`Play ${title}`}
-      className="group relative block aspect-video w-full cursor-pointer overflow-hidden bg-deep text-left"
+      className="tilt group relative block aspect-video w-full cursor-pointer overflow-hidden bg-deep text-left"
     >
       {art && (
         <Image
@@ -84,11 +91,11 @@ export function VideoCard({
           alt=""
           fill
           sizes={sizes}
-          className={`${fit === "cover" ? "object-cover" : "object-contain"} transition-transform duration-500 group-hover:scale-[1.03]`}
+          className={`cover-art ${fit === "cover" ? "object-cover" : "object-contain"} group-hover:scale-[1.03]`}
         />
       )}
       {children}
-      <span className="absolute bottom-0 left-0 flex h-14 w-14 items-center justify-center bg-hoodie text-night transition-colors group-hover:bg-chalk">
+      <span className="absolute bottom-0 left-0 flex h-14 w-14 items-center justify-center bg-neon text-night shadow-[0_0_20px_rgb(34_229_255/0.5)] transition-colors group-hover:bg-chalk">
         <PlayIcon />
       </span>
     </button>

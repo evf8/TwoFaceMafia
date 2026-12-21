@@ -1,4 +1,6 @@
 import Image from "next/image"
+import type { CSSProperties } from "react"
+import { Decode, RevealObserver } from "@/components/Effects"
 import { PlayerProvider, PlayIcon, VideoCard } from "@/components/Player"
 import { ReleaseRow } from "@/components/ReleaseRow"
 import { TwoFaces } from "@/components/TwoFaces"
@@ -11,6 +13,7 @@ const dateFormat = new Intl.DateTimeFormat("en-GB", {
   timeZone: "UTC",
 })
 const longDate = (iso: string) => dateFormat.format(new Date(iso))
+const pad = (n: number) => String(n).padStart(2, "0")
 
 const mailto = (subject: string) => `mailto:${site.email}?subject=${encodeURIComponent(subject)}`
 
@@ -35,26 +38,57 @@ const jsonLd = {
   sameAs: channels.map((c) => c.href),
 }
 
+const stagger = (i: number) => ({ "--i": i }) as CSSProperties
+
+/** Release names scrolling past. Decorative: the same titles are listed below. */
+function Ticker() {
+  const half = (
+    <div className="flex shrink-0 items-center gap-10 pr-10">
+      {releases.map((r, i) => (
+        <span key={r.slug} className="flex items-center gap-10">
+          <span className={i % 2 ? "text-outline" : "text-neon"}>{r.title}</span>
+          <span className="text-2xl text-chalk/30">✦</span>
+        </span>
+      ))}
+    </div>
+  )
+  return (
+    <div aria-hidden className="ticker overflow-hidden border-y border-neon/20 bg-night py-5">
+      <div className="ticker-track flex w-max font-display text-5xl whitespace-nowrap uppercase md:text-7xl">
+        {half}
+        {half}
+      </div>
+    </div>
+  )
+}
+
 export default function Home() {
   return (
     <PlayerProvider>
+      <RevealObserver />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
       />
       <a
         href="#main"
-        className="sr-only z-50 bg-hoodie px-4 py-3 font-bold text-night focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
+        className="sr-only z-50 bg-neon px-4 py-3 font-bold text-night focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
       >
         Skip to content
       </a>
 
       <header className="absolute inset-x-0 top-0 z-30">
-        <nav aria-label="Main" className="shell flex justify-center sm:justify-end">
+        <nav aria-label="Main" className="shell flex items-center justify-center sm:justify-between">
+          <p aria-hidden className="hud hidden text-neon/70 sm:block">
+            Porvorim, Goa <span className="text-chalk/40">· 15.53°N 73.82°E</span>
+          </p>
           <ul className="flex gap-7 py-3 font-semibold sm:gap-9">
             {menu.map((m) => (
               <li key={m.href}>
-                <a href={m.href} className="flex min-h-11 items-center underline-offset-8 hover:underline">
+                <a
+                  href={m.href}
+                  className="flex min-h-11 items-center underline-offset-8 transition-colors hover:text-neon hover:underline"
+                >
                   {m.label}
                 </a>
               </li>
@@ -67,13 +101,20 @@ export default function Home() {
         <section aria-label="Introduction">
           <div className="relative h-[calc(100svh-10rem)] max-h-[72rem] min-h-[30rem] overflow-hidden bg-wall">
             <TwoFaces />
-            <h1 className="pointer-events-none absolute inset-x-0 top-[4.25rem] z-10 text-center font-display text-[25vw] leading-[1.02] uppercase sm:text-[min(15vw,32svh)] sm:whitespace-nowrap">
-              Two Face <span className="block sm:inline">Mafia</span>
+            <h1 className="glitch pointer-events-none absolute inset-x-0 top-[4.25rem] z-10 text-center font-display text-[25vw] leading-[1.02] uppercase sm:text-[min(15vw,32svh)] sm:whitespace-nowrap">
+              <span className="sr-only">Two Face Mafia</span>
+              <Decode text="TWO FACE" />{" "}
+              <span className="block sm:inline">
+                <Decode text="MAFIA" delay={180} />
+              </span>
             </h1>
           </div>
-          <div className="bg-deep">
+          <div className="border-t border-neon/30 bg-deep">
             <div className="shell flex min-h-40 flex-col justify-center gap-4 py-6 md:flex-row md:items-center md:justify-between">
-              <p className="max-w-md text-xl leading-snug font-semibold text-balance">{site.tagline}</p>
+              <div>
+                <p className="hud text-neon/80">Producer / DJ duo</p>
+                <p className="mt-1 max-w-md text-xl leading-snug font-semibold text-balance">{site.tagline}</p>
+              </div>
               <div className="flex flex-wrap items-center gap-x-7 gap-y-2">
                 <a href="#latest" className="button">
                   <PlayIcon className="h-4 w-4" /> Listen
@@ -86,17 +127,21 @@ export default function Home() {
           </div>
         </section>
 
+        <Ticker />
+
         <section id="latest" aria-labelledby="latest-title" className="py-20 md:py-28">
           <div className="shell grid items-center gap-8 lg:grid-cols-[3fr_2fr] lg:gap-14">
-            <VideoCard
-              id="latest"
-              youtube={latest.embed.id}
-              title={latest.title}
-              art={`/art/${latest.slug}.jpg`}
-              sizes="(min-width: 1024px) 60vw, 100vw"
-            />
-            <div>
-              <p className="font-semibold text-hoodie">Latest release</p>
+            <div data-reveal>
+              <VideoCard
+                id="latest"
+                youtube={latest.embed.id}
+                title={latest.title}
+                art={`/art/${latest.slug}.jpg`}
+                sizes="(min-width: 1024px) 60vw, 100vw"
+              />
+            </div>
+            <div data-reveal style={stagger(2)}>
+              <p className="kicker">Latest release</p>
               <h2 id="latest-title" className="title mt-2">
                 {latest.title}
               </h2>
@@ -118,12 +163,13 @@ export default function Home() {
 
         <section id="music" aria-labelledby="music-title" className="pb-20 md:pb-28">
           <div className="shell">
-            <h2 id="music-title" className="title mb-8">
+            <p className="kicker">Catalogue · {pad(catalogue.length)} tracks</p>
+            <h2 id="music-title" data-reveal="title" className="title mt-2 mb-8">
               Music
             </h2>
-            <ul className="border-b border-chalk/20">
-              {catalogue.map((r) => (
-                <ReleaseRow key={r.slug} release={r} />
+            <ul className="border-b border-chalk/15">
+              {catalogue.map((r, i) => (
+                <ReleaseRow key={r.slug} release={r} index={i} total={catalogue.length} />
               ))}
             </ul>
           </div>
@@ -132,26 +178,36 @@ export default function Home() {
         <section id="beats" aria-labelledby="beats-title" className="bg-deep py-20 md:py-28">
           <div className="shell">
             <div className="grid gap-4 md:grid-cols-2 md:items-end">
-              <h2 id="beats-title" className="title">
-                Beats
-              </h2>
+              <div>
+                <p className="kicker">Instrumentals · {pad(beats.length)}</p>
+                <h2 id="beats-title" data-reveal="title" className="title mt-2">
+                  Beats
+                </h2>
+              </div>
               <p className="max-w-lg text-lg">
                 Free for non-profit use. For anything else, email us about a lease.
               </p>
             </div>
             <ul className="mt-10 grid gap-10 md:grid-cols-3 md:gap-6">
-              {beats.map((b) => (
-                <li key={b.title}>
+              {beats.map((b, i) => (
+                <li key={b.title} data-reveal style={stagger(i)}>
                   <VideoCard id={`beat-${b.title}`} youtube={b.youtube} title={b.title}>
                     <span
                       aria-hidden
-                      className="absolute inset-0 bg-wall transition-colors group-hover:bg-night"
+                      style={{ "--beat": `${60 / b.bpm}s` } as CSSProperties}
+                      className="beat-glow absolute inset-0 bg-wall transition-colors group-hover:bg-night"
                     />
+                    <span aria-hidden className="hud absolute top-4 left-4 text-neon/70">
+                      {pad(i + 1)} / beat
+                    </span>
                     <span aria-hidden className="absolute top-3 right-4 text-right text-chalk">
-                      <span className="block font-display text-[7rem] leading-[1.1] md:text-[8vw] xl:text-[7.5rem]">
+                      <span
+                        style={{ "--beat": `${60 / b.bpm}s` } as CSSProperties}
+                        className="beat-pulse block font-display text-[7rem] leading-[1.1] md:text-[8vw] xl:text-[7.5rem]"
+                      >
                         {b.bpm}
                       </span>
-                      <span className="block font-semibold">BPM</span>
+                      <span className="hud block text-neon">BPM</span>
                     </span>
                   </VideoCard>
                   <h3 className="mt-4 font-display text-3xl uppercase">{b.title}</h3>
@@ -169,24 +225,25 @@ export default function Home() {
 
         <section id="videos" aria-labelledby="videos-title" className="py-20 md:py-28">
           <div className="shell">
-            <h2 id="videos-title" className="title mb-10">
+            <p className="kicker">Visuals · {pad(videos.length)}</p>
+            <h2 id="videos-title" data-reveal="title" className="title mt-2 mb-10">
               Videos
             </h2>
             <ul className="grid gap-x-6 gap-y-10 md:grid-cols-2">
-              {videos.map((v) => (
-                <li key={v.youtube}>
+              {videos.map((v, i) => (
+                <li key={v.youtube} data-reveal style={stagger(i % 2)}>
                   <VideoCard id={`video-${v.youtube}`} youtube={v.youtube} title={v.title} art={v.art} fit={v.fit}>
                     {!v.art && (
                       <span
                         aria-hidden
-                        className="absolute inset-0 flex items-center justify-center bg-deep font-display text-[13vw] uppercase transition-colors group-hover:bg-wall md:text-[6.5vw] xl:text-8xl"
+                        className="flicker absolute inset-0 flex items-center justify-center bg-deep font-display text-[13vw] uppercase transition-colors group-hover:bg-wall md:text-[6.5vw] xl:text-8xl"
                       >
                         {v.title.split(" ")[0]}
                       </span>
                     )}
                   </VideoCard>
                   <h3 className="mt-3 text-xl font-bold">{v.title}</h3>
-                  <p className="text-chalk/80">{v.detail}</p>
+                  <p className="text-chalk/75">{v.detail}</p>
                 </li>
               ))}
             </ul>
@@ -196,16 +253,17 @@ export default function Home() {
         {shows.length > 0 && (
           <section id="shows" aria-labelledby="shows-title" className="pb-20 md:pb-28">
             <div className="shell">
-              <h2 id="shows-title" className="title mb-8">
+              <p className="kicker">Live</p>
+              <h2 id="shows-title" data-reveal="title" className="title mt-2 mb-8">
                 Shows
               </h2>
-              <ul className="border-b border-chalk/20">
+              <ul className="border-b border-chalk/15">
                 {shows.map((s) => (
                   <li
                     key={s.date + s.venue}
-                    className="flex flex-wrap items-center gap-x-8 gap-y-2 border-t border-chalk/20 py-5"
+                    className="flex flex-wrap items-center gap-x-8 gap-y-2 border-t border-chalk/15 py-5"
                   >
-                    <time dateTime={s.date} className="w-48 font-semibold">
+                    <time dateTime={s.date} className="hud w-48 text-neon">
                       {longDate(s.date)}
                     </time>
                     <p className="grow">
@@ -233,12 +291,14 @@ export default function Home() {
               sizes="(min-width: 768px) 50vw, 100vw"
               className="object-cover"
             />
+            <div aria-hidden className="scanlines pointer-events-none absolute inset-0 opacity-60" />
           </div>
           <div className="flex flex-col justify-center px-[clamp(1.25rem,5vw,5rem)] py-16">
-            <h2 id="about-title" className="title">
+            <p className="kicker">Porvorim, Goa</p>
+            <h2 id="about-title" data-reveal="title" className="title mt-2">
               About
             </h2>
-            <div className="mt-7 max-w-[34rem] space-y-5 text-lg">
+            <div data-reveal className="mt-7 max-w-[34rem] space-y-5 text-lg">
               {site.bio.map((p) => (
                 <p key={p}>{p}</p>
               ))}
@@ -248,13 +308,14 @@ export default function Home() {
 
         <section id="book" aria-labelledby="book-title" className="py-20 md:py-28">
           <div className="shell">
-            <h2 id="book-title" className="title">
+            <p className="kicker">Contact</p>
+            <h2 id="book-title" data-reveal="title" className="title mt-2">
               Book us
             </h2>
             <p className="mt-5 max-w-lg text-lg">For DJ sets, production work or a beat, send us an email.</p>
             <a
               href={mailto("Booking enquiry")}
-              className="mt-6 inline-block py-3 text-[clamp(1.15rem,4.6vw,3.5rem)] leading-tight font-bold text-hoodie underline decoration-2 underline-offset-8 hover:decoration-4"
+              className="mt-6 inline-block py-3 text-[clamp(1.15rem,4.6vw,3.5rem)] leading-tight font-bold text-neon underline decoration-2 underline-offset-8 transition-[text-shadow] hover:decoration-4 hover:[text-shadow:0_0_24px_rgb(34_229_255/0.7)]"
             >
               {site.email}
             </a>
@@ -262,7 +323,7 @@ export default function Home() {
         </section>
       </main>
 
-      <footer className="border-t border-chalk/10 py-10">
+      <footer className="border-t border-neon/20 py-10">
         <div className="shell flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
           <p className="font-display text-2xl uppercase">{site.name}</p>
           <ul className="flex flex-wrap gap-x-7 gap-y-1">
