@@ -17,6 +17,8 @@ export const metadata: Metadata = {
   alternates: { canonical: "/" },
   openGraph: { type: "website", siteName: site.name, title: site.name, description, url: "/" },
   twitter: { card: "summary_large_image" },
+  // Google Search Console ownership check (public, not a secret).
+  verification: { google: "blsW3e7Leve_egB08FEDEEdNmLjOA6MHixFwlFDh-Nw" },
 }
 
 export const viewport: Viewport = { themeColor: "#05060a" }
