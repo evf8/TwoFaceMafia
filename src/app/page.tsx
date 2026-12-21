@@ -1,11 +1,11 @@
-import Image from "next/image"
 import type { CSSProperties } from "react"
 import { BrandLink } from "@/components/Brand"
 import { Decode, RevealObserver } from "@/components/Effects"
 import { PlayerProvider, PlayIcon, VideoCard } from "@/components/Player"
 import { ReleaseRow } from "@/components/ReleaseRow"
+import { Slideshow } from "@/components/Slideshow"
 import { TwoFaces } from "@/components/TwoFaces"
-import { beats, channels, releases, shows, site, videos } from "@/content/site"
+import { aboutPhotos, beats, channels, releases, shows, site, videos } from "@/content/site"
 
 const dateFormat = new Intl.DateTimeFormat("en-GB", {
   day: "numeric",
@@ -298,14 +298,7 @@ export default function Home() {
 
         <section id="about" aria-labelledby="about-title" className="grid bg-deep md:grid-cols-2">
           <div className="relative aspect-[4/5] md:aspect-auto md:min-h-[46rem]">
-            <Image
-              src="/about.jpg"
-              alt="Two Face Mafia leaning against a green wall"
-              fill
-              sizes="(min-width: 768px) 50vw, 100vw"
-              className="object-cover"
-            />
-            <div aria-hidden className="scanlines pointer-events-none absolute inset-0 opacity-60" />
+            <Slideshow photos={aboutPhotos} label="Photos of Two Face Mafia" />
           </div>
           <div className="flex flex-col justify-center px-[clamp(1.25rem,5vw,5rem)] py-16">
             <p className="kicker">Porvorim, Goa</p>

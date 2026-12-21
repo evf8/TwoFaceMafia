@@ -11,6 +11,15 @@ export const site = {
   ],
 }
 
+// About slideshow, in order. Add more by saving a photo in public/ and listing it here.
+export const aboutPhotos = [
+  { src: "/about.jpg", alt: "Two Face Mafia leaning against a green wall" },
+  {
+    src: "/about-covered.jpg",
+    alt: "Two Face Mafia covering their faces with their hands against a blue-green wall",
+  },
+]
+
 export const channels = [
   { label: "Spotify", href: "https://open.spotify.com/artist/4lUrmWJDcOEKn6NCMCLfuP" },
   { label: "YouTube", href: "https://www.youtube.com/@TwoFaceMafia" },

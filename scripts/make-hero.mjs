@@ -96,6 +96,8 @@ await Promise.all([
   image(revealed).jpeg(jpeg).toFile("public/hero-revealed.jpg"),
   // About section: the revealed photo as it was taken.
   sharp(REVEALED).jpeg(jpeg).toFile("public/about.jpg"),
+  // About slideshow: the covered photo, cropped close around the two of them.
+  sharp(COVERED).extract({ left: 330, top: 0, width: 1260, height: 1152 }).resize(1000).jpeg(jpeg).toFile("public/about-covered.jpg"),
   image(pair)
     .extract({ left: PHOTO.left, top: H - 995, width: PHOTO.width, height: 995 })
     .resize(1200, 630)
